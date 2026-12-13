@@ -226,5 +226,4 @@ __marimo__/
 !.pixi/config.toml
 
 # generated outputs (regenerate with the commands in README.md)
-out/
-masks/
+/outputs/

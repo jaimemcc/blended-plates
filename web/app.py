@@ -3,14 +3,14 @@
 from pathlib import Path
 
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parent.parent
 FILES = {
     "/": (ROOT / "web" / "index.html", "text/html; charset=utf-8"),
     "/app.js": (ROOT / "web" / "app.js", "text/javascript; charset=utf-8"),
     "/style.css": (ROOT / "web" / "style.css", "text/css; charset=utf-8"),
-    "/data/macronutrients.csv": (ROOT / "macronutrients.csv", "text/csv; charset=utf-8"),
-    "/data/uk_foods_cofid.csv": (ROOT / "uk_foods_cofid.csv", "text/csv; charset=utf-8"),
-    "/data/two_macro_foods.csv": (ROOT / "two_macro_foods.csv", "text/csv; charset=utf-8"),
+    "/data/macronutrients.csv": (ROOT / "data" / "macronutrients.csv", "text/csv; charset=utf-8"),
+    "/data/uk_foods_cofid.csv": (ROOT / "data" / "uk_foods_cofid.csv", "text/csv; charset=utf-8"),
+    "/data/two_macro_foods.csv": (ROOT / "data" / "two_macro_foods.csv", "text/csv; charset=utf-8"),
 }
 
 

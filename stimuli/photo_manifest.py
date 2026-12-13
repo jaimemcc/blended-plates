@@ -1,15 +1,15 @@
 """Write or check a checksum manifest for the photo folder.
 
-The photos themselves live outside the repo (see PLANNING.md). This manifest
+The photos themselves live outside the repo (see docs/PLANNING.md). This manifest
 records the SHA-256 of every photo, so any set of generated outputs can be
 traced back to the exact photos used, and a moved or edited photo is detected.
 
 Usage (from the project root):
-    pixi run python scripts/photo_manifest.py write [photo_dir]
-    pixi run python scripts/photo_manifest.py check [photo_dir]
+    pixi run python -m stimuli.photo_manifest write [photo_dir]
+    pixi run python -m stimuli.photo_manifest check [photo_dir]
 
 photo_dir defaults to the BLENDED_FOODS_DIR environment variable.
-The manifest is photo_manifest.csv in the repo root.
+The manifest is data/photo_manifest.csv in the repo root.
 """
 
 import csv
@@ -18,7 +18,7 @@ import os
 import sys
 
 REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-MANIFEST = os.path.join(REPO_ROOT, "photo_manifest.csv")
+MANIFEST = os.path.join(REPO_ROOT, "data", "photo_manifest.csv")
 
 
 def photo_dir_from(args):

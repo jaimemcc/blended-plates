@@ -1,3 +1,4 @@
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -7,22 +8,35 @@ from matplotlib.backends.backend_agg import FigureCanvasAgg
 from matplotlib.figure import Figure
 from PIL import Image
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-import slider_viewer as viewer
+from stimuli import slider_viewer as viewer
+from src import nutrition
+from src.ternary_plot import draw_ternary_axes
 
 
 class MacroTests(unittest.TestCase):
+    def test_shared_calculations_and_gifs_do_not_import_gui(self):
+        code = (
+            "import sys; import src.nutrition, stimuli.make_gifs; "
+            "assert 'tkinter' not in sys.modules; "
+            "assert 'matplotlib' not in sys.modules"
+        )
+        result = subprocess.run(
+            [sys.executable, "-c", code], cwd=Path(__file__).resolve().parents[1],
+            text=True, capture_output=True, check=False,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+
     def setUp(self):
         self.macros = {
-            "pasta": dict(zip(viewer.MACRO_KEYS, (0.25, 0.01, 0.05))),
-            "meat": dict(zip(viewer.MACRO_KEYS, (0.0, 0.20, 0.20))),
+            "pasta": dict(zip(nutrition.MACRO_KEYS, (0.25, 0.01, 0.05))),
+            "meat": dict(zip(nutrition.MACRO_KEYS, (0.0, 0.20, 0.20))),
         }
 
     def test_single_food_and_mixed_calorie_split(self):
-        pasta = viewer.calculate_blend_macros("pasta", 200, "meat", 0, self.macros)
+        pasta = nutrition.calculate_blend_macros("pasta", 200, "meat", 0, self.macros)
         self.assertAlmostEqual(pasta[1], 100 * 0.01 / 0.31)
 
-        mixed = viewer.calculate_blend_macros("pasta", 200, "meat", 200, self.macros)
+        mixed = nutrition.calculate_blend_macros("pasta", 200, "meat", 200, self.macros)
         pasta_grams = 200 / (4 * 0.25 + 9 * 0.01 + 4 * 0.05)
         meat_grams = 200 / (9 * 0.20 + 4 * 0.20)
         grams = (pasta_grams * 0.25, pasta_grams * 0.01 + meat_grams * 0.20,
@@ -32,10 +46,10 @@ class MacroTests(unittest.TestCase):
 
     def test_invalid_or_missing_data_is_not_plotted(self):
         with self.assertRaises(ValueError):
-            viewer.calculate_blend_macros("unknown", 200, "meat", 0, self.macros)
+            nutrition.calculate_blend_macros("unknown", 200, "meat", 0, self.macros)
         self.macros["pasta"]["fat_per_gram"] = float("nan")
         with self.assertRaises(ValueError):
-            viewer.calculate_blend_macros("pasta", 200, "meat", 0, self.macros)
+            nutrition.calculate_blend_macros("pasta", 200, "meat", 0, self.macros)
 
     def test_ternary_vertices_labels_and_roundtrip(self):
         height = 50 * 3 ** 0.5
@@ -46,17 +60,17 @@ class MacroTests(unittest.TestCase):
             ((20, 30, 50), (55, height / 2)),
         )
         for percentages, expected in samples:
-            point = viewer.ternary_xy(*percentages)
+            point = nutrition.ternary_xy(*percentages)
             for actual, wanted in zip(point, expected):
                 self.assertAlmostEqual(actual, wanted)
-            for actual, wanted in zip(viewer.ternary_percentages(*point), percentages):
+            for actual, wanted in zip(nutrition.ternary_percentages(*point), percentages):
                 self.assertAlmostEqual(actual, wanted)
 
         figure = Figure(figsize=(3.2, 3.2), dpi=100)
         canvas = FigureCanvasAgg(figure)
         figure.subplots_adjust(left=0.05, right=0.95, top=0.95, bottom=0.05)
         ax = figure.add_subplot(111)
-        viewer.draw_ternary_axes(ax)
+        draw_ternary_axes(ax)
         self.assertEqual(
             {label.get_text() for label in ax.texts},
             {"100% carbs", "100% fat", "100% protein"},
@@ -81,14 +95,14 @@ class MacroTests(unittest.TestCase):
             try:
                 self.assertEqual(app.carb_food_var.get(), "fusilli")
                 self.assertEqual(app.protein_food_var.get(), "meatballs")
-                expected = viewer.calculate_blend_macros(
+                expected = nutrition.calculate_blend_macros(
                     "fusilli", 200, "meatballs", 0, app.macros
                 )
                 x, y = app.ternary_scatter.get_offsets()[0]
                 self.assertAlmostEqual(x, expected[1] + expected[2] / 2)
                 self.assertAlmostEqual(y, expected[2] * 3 ** 0.5 / 2)
                 app.step(-1)
-                mixed = viewer.calculate_blend_macros("fusilli", 100, "meatballs", 100, app.macros)
+                mixed = nutrition.calculate_blend_macros("fusilli", 100, "meatballs", 100, app.macros)
                 x, y = app.ternary_scatter.get_offsets()[0]
                 self.assertAlmostEqual(x, mixed[1] + mixed[2] / 2)
                 self.assertAlmostEqual(y, mixed[2] * 3 ** 0.5 / 2)

@@ -1,19 +1,17 @@
 import itertools
 import math
-import sys
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-import blend_ternary as plot
-from slider_viewer import load_macronutrients, ternary_xy
+from analysis import blend_ternary as plot
+from src.nutrition import load_macronutrients, ternary_xy
 
 
 class BlendFigureTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.macros = load_macronutrients(
-            Path(__file__).resolve().parents[1] / "macronutrients.csv"
+            Path(__file__).resolve().parents[1] / "data" / "macronutrients.csv"
         )
 
     def test_scale_uses_calorie_midpoints_and_expands_symmetrically(self):

@@ -4,7 +4,7 @@ import csv
 import itertools
 from pathlib import Path
 
-from slider_viewer import (
+from src.nutrition import (
     calculate_blend_macros,
     load_macronutrients,
     ternary_xy,
@@ -220,7 +220,7 @@ def export_csv(results, output_path):
 
 
 def main():
-    csv_path = Path(__file__).resolve().parent.parent / "macronutrients.csv"
+    csv_path = Path(__file__).resolve().parent.parent / "data" / "macronutrients.csv"
     macros = load_macronutrients(csv_path)
 
     if not macros:
@@ -232,7 +232,7 @@ def main():
     print_summary(results)
 
     # Export to CSV
-    output_path = Path(__file__).resolve().parent.parent / "out" / "blend_analysis.csv"
+    output_path = Path(__file__).resolve().parent.parent / "outputs" / "analysis" / "blend_analysis.csv"
     output_path.parent.mkdir(parents=True, exist_ok=True)
     export_csv(results, output_path)
 

@@ -148,8 +148,8 @@ AI inpainting could smooth seams, but it can alter the food and defeat the purpo
 ## Photo Storage Plan
 
 - **Photos live outside the repo**, in the folder set by `BLENDED_FOODS_DIR` (`pixi.toml`). Sets are folders (e.g. `fries_261119`, `fusilli_261119`, `meatballs_261120`), so any carb set can be combined with any protein set.
-- **Checksum manifest** (`photo_manifest.csv`, written by `scripts/photo_manifest.py`) records the SHA-256 of every photo. `pixi run photo-check` detects missing, changed or new photos. Re-write it only when the photo set is changed on purpose.
-- **Generated outputs** (`out/`, `masks/`) are git-ignored and regenerated from the photos and scripts.
+- **Checksum manifest** (`data/photo_manifest.csv`, written by `stimuli/photo_manifest.py`) records the SHA-256 of every photo. `pixi run photo-check` detects missing, changed or new photos. Re-write it only when the photo set is changed on purpose.
+- **Generated outputs** (`outputs/`) are git-ignored and regenerated from the photos and scripts.
 - **Later, once the photo set is stable:** consider Git LFS for `photos/`-equivalent data so the originals are versioned in the repo too. Not done during prototyping, because every photo change would add its full size to the LFS store.
 
 ## Known Limitations and Decisions
@@ -157,7 +157,7 @@ AI inpainting could smooth seams, but it can alter the food and defeat the purpo
 - **Top-down footprint may saturate.** Background-difference masks for fries at 400 and 775 kcal have almost the same area, so the photos may not show the extra food above about 400 kcal. Decision: leave as is. The slider experiment will show empirically whether the difference is perceptible. If not, retake photos (e.g., an angled shot) at a later stage.
 - **Alignment.** Coarse plate-centre alignment, then ECC sub-pixel refinement accepted only if correlation ≥ 0.6 and correction ≤ 15 px (larger values indicate divergence, as seen on fu_900). Fixed the thin rim artefacts on fries at 25 kcal.
 - **Composite logic.** Each source photo contains only its own food, so no half-plane cut is applied. Composite = empty plate, then carb pixels where the carb mask is set, then protein pixels where the protein mask is set. Overlaps go to protein.
-- **Scripts.** `scripts/measure_plate.py` (plate centre), `scripts/food_masks.py` (difference masks, written to `masks/`).
+- **Scripts.** `stimuli/measure_plate.py` (plate centre), `stimuli/food_masks.py` (difference masks, written to the supplied output folder, e.g. `outputs/stimuli/masks/`).
 
 ## Open Questions
 

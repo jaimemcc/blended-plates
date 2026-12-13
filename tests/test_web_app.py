@@ -1,4 +1,5 @@
 import io
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -6,8 +7,7 @@ import unittest
 from pathlib import Path
 from wsgiref.util import setup_testing_defaults
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-import web_app
+from web import app as web_app
 
 
 class WebAppTests(unittest.TestCase):
@@ -43,12 +43,12 @@ class WebAppTests(unittest.TestCase):
                 self.assertEqual(head_body, b"")
 
     def test_rejects_other_paths_and_uploads(self):
-        for path in ("/web_app.py", "/data/../web_app.py", "/unknown"):
+        for path in ("/web_app.py", "/data/../web_app.py", "/data/photo_manifest.csv", "/unknown"):
             self.assertEqual(self.request(path)[0]["status"], "404 Not Found")
         self.assertEqual(self.request("/", "POST")[0]["status"], "405 Method Not Allowed")
 
     def test_pythonanywhere_entry_point_from_other_directory(self):
-        project = Path(__file__).resolve().parents[1]
+        source = Path(__file__).resolve().parents[1]
         code = """
 import sys
 from wsgiref.util import setup_testing_defaults
@@ -68,6 +68,14 @@ for url in ("/", "/app.js", "/style.css", "/data/macronutrients.csv",
     assert response["status"] == "200 OK" and body, (url, response)
 """
         with tempfile.TemporaryDirectory() as directory:
+            project = Path(directory) / "project"
+            project.mkdir()
+            shutil.copy2(source / "server.py", project / "server.py")
+            (project / "data").mkdir()
+            for name in ("macronutrients.csv", "two_macro_foods.csv", "uk_foods_cofid.csv"):
+                shutil.copy2(source / "data" / name, project / "data" / name)
+            shutil.copytree(source / "web", project / "web",
+                            ignore=shutil.ignore_patterns("__pycache__"))
             result = subprocess.run(
                 [sys.executable, "-I", "-c", code, str(project)],
                 cwd=directory, text=True, capture_output=True, check=False,

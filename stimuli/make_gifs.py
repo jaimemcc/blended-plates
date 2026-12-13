@@ -1,7 +1,7 @@
 """Make simple GIFs of the blend changing for one or more meal totals.
 
 Usage (from the project root):
-    pixi run python scripts/make_gifs.py <meal_image_folder> <out_dir> <total_kcal> [<total_kcal> ...]
+    pixi run python -m stimuli.make_gifs <meal_image_folder> <out_dir> <total_kcal> [<total_kcal> ...]
 
 Frames run from all-protein to all-carb for each total, with a caption bar
 similar to the slider viewer (carb kcal | protein kcal | total kcal).
@@ -14,7 +14,7 @@ import sys
 
 from PIL import Image, ImageDraw, ImageFont
 
-from slider_viewer import MAX_H, MAX_W, PATTERN  # noqa: E402  (same folder)
+from src.meal_images import MAX_H, MAX_W, PATTERN
 
 BAR_H = 40
 FRAME_MS = 350

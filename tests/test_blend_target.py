@@ -1,5 +1,4 @@
 import csv
-import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -8,14 +7,13 @@ from unittest.mock import patch
 import numpy as np
 from matplotlib.backend_bases import MouseEvent
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-import blend_target as plot
-from slider_viewer import load_macronutrients
+from analysis import blend_target as plot
+from src.nutrition import load_macronutrients
 
 
 class TargetGeometryTests(unittest.TestCase):
     def test_example_foods_cover_all_two_macro_combinations(self):
-        path = Path(__file__).resolve().parents[1] / "two_macro_foods.csv"
+        path = Path(__file__).resolve().parents[1] / "data" / "two_macro_foods.csv"
         macros, pairs = plot.load_grouped_foods(path)
         self.assertEqual(len(macros), 6)
         self.assertEqual(len(pairs), 9)
@@ -64,7 +62,7 @@ class TargetGeometryTests(unittest.TestCase):
 
 class TargetFigureTests(unittest.TestCase):
     def test_target_status_uses_new_vertex_orientation(self):
-        macros = load_macronutrients(Path(__file__).resolve().parents[1] / "macronutrients.csv")
+        macros = load_macronutrients(Path(__file__).resolve().parents[1] / "data" / "macronutrients.csv")
         app = plot.TargetFigure(macros)
         try:
             y = 10 * np.sqrt(3)
@@ -80,12 +78,12 @@ class TargetFigureTests(unittest.TestCase):
 
     def test_load_new_foods_rebuilds_and_invalid_file_preserves_current_figure(self):
         root = Path(__file__).resolve().parents[1]
-        app = plot.TargetFigure(load_macronutrients(root / "macronutrients.csv"))
+        app = plot.TargetFigure(load_macronutrients(root / "data" / "macronutrients.csv"))
         app.attributes("-alpha", 0.0)
         try:
             app.fractions[plot.PAIRS[0]] = 0.2
             app.show_labels.set(False)
-            app.load_csv(root / "two_macro_foods.csv")
+            app.load_csv(root / "data" / "two_macro_foods.csv")
             self.assertEqual(len(app.pairs), 9)
             self.assertEqual(set(app.food_labels), {food for pair in app.pairs for food in pair})
             self.assertTrue(all(value == 0.5 for value in app.fractions.values()))
@@ -128,7 +126,7 @@ class TargetFigureTests(unittest.TestCase):
 
     def test_csv_validation_and_more_than_nine_pairings(self):
         root = Path(__file__).resolve().parents[1]
-        app = plot.TargetFigure(load_macronutrients(root / "macronutrients.csv"))
+        app = plot.TargetFigure(load_macronutrients(root / "data" / "macronutrients.csv"))
         try:
             with tempfile.TemporaryDirectory() as directory:
                 path = Path(directory) / "foods.csv"
@@ -166,7 +164,7 @@ class TargetFigureTests(unittest.TestCase):
             app.destroy()
 
     def test_food_labels_follow_visibility_and_pair_selection(self):
-        macros = load_macronutrients(Path(__file__).resolve().parents[1] / "macronutrients.csv")
+        macros = load_macronutrients(Path(__file__).resolve().parents[1] / "data" / "macronutrients.csv")
         app = plot.TargetFigure(macros)
         try:
             self.assertEqual(set(app.food_labels), {food for pair in plot.PAIRS for food in pair})
@@ -188,7 +186,7 @@ class TargetFigureTests(unittest.TestCase):
             app.destroy()
 
     def test_drag_target_projects_enabled_blends_and_recalculates(self):
-        macros = load_macronutrients(Path(__file__).resolve().parents[1] / "macronutrients.csv")
+        macros = load_macronutrients(Path(__file__).resolve().parents[1] / "data" / "macronutrients.csv")
         app = plot.TargetFigure(macros)
         app.attributes("-alpha", 0.0)
         try:
@@ -229,7 +227,7 @@ class TargetFigureTests(unittest.TestCase):
             app.destroy()
 
     def test_shift_drag_selects_marker_under_target(self):
-        macros = load_macronutrients(Path(__file__).resolve().parents[1] / "macronutrients.csv")
+        macros = load_macronutrients(Path(__file__).resolve().parents[1] / "data" / "macronutrients.csv")
         app = plot.TargetFigure(macros)
         app.attributes("-alpha", 0.0)
         try:
@@ -258,7 +256,7 @@ class TargetFigureTests(unittest.TestCase):
             app.destroy()
 
     def test_drag_visibility_and_target_updates(self):
-        macros = load_macronutrients(Path(__file__).resolve().parents[1] / "macronutrients.csv")
+        macros = load_macronutrients(Path(__file__).resolve().parents[1] / "data" / "macronutrients.csv")
         app = plot.TargetFigure(macros)
         app.attributes("-alpha", 0.0)
         try:

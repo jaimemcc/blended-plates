@@ -6,7 +6,7 @@ The GUI now includes a **ternary plot** that visualizes the macronutrient compos
 
 ## Changes Made
 
-### 1. New File: `macronutrients.csv`
+### 1. Macronutrient data: `data/macronutrients.csv`
 Contains estimated macronutrient values per gram for each food:
 - **fries**: 0.17g carbs, 0.15g fat, 0.03g protein
 - **chicken**: 0.00g carbs, 0.07g fat, 0.31g protein
@@ -17,7 +17,7 @@ Contains estimated macronutrient values per gram for each food:
 
 **Note**: These are educated guesses. You can refine them with real nutritional data later by editing this CSV file.
 
-### 2. Updated: `scripts/slider_viewer.py`
+### 2. Updated: `stimuli/slider_viewer.py`
 Enhanced with:
 - Macronutrient data loading from CSV
 - Automatic ternary plot generation
@@ -56,7 +56,7 @@ The percentages are by macro mass, not by calories. The energy-density estimate
 may differ from the actual food-label energy. The fusilli entry currently
 describes dry pasta; use the values for the prepared food shown in the photos.
 When you have access to real nutritional values:
-1. Edit `macronutrients.csv` with the actual per-gram values
+1. Edit `data/macronutrients.csv` with the actual per-gram values
 2. Restart the GUI
 3. The plots will use the new data
 

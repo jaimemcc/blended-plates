@@ -10,8 +10,9 @@ from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 from matplotlib.figure import Figure
 import numpy as np
 
-from blend_ternary import COLORS, PAIRS, blend_point
-from slider_viewer import draw_ternary_axes, load_macronutrients, ternary_percentages
+from analysis.blend_ternary import COLORS, PAIRS, blend_point
+from src.nutrition import load_macronutrients, ternary_percentages
+from src.ternary_plot import draw_ternary_axes
 
 
 TRIANGLE = np.array([[0.0, 0.0], [100.0, 0.0], [50.0, 50.0 * np.sqrt(3)]])
@@ -346,7 +347,7 @@ class TargetFigure(tk.Tk):
 
 
 def main():
-    csv_path = Path(__file__).resolve().parent.parent / "macronutrients.csv"
+    csv_path = Path(__file__).resolve().parent.parent / "data" / "macronutrients.csv"
     macros = load_macronutrients(csv_path)
     try:
         app = TargetFigure(macros)

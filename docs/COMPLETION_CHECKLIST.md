@@ -5,7 +5,7 @@
 ## Code Deliverables
 
 ### Primary Scripts
-- [x] `scripts/meal_size_variation.py` (11 KB)
+- [x] `analysis/meal_size_variation.py` (11 KB)
   - ✅ Interactive GUI with Tkinter
   - ✅ Ternary plot visualization
   - ✅ Adjustment strength slider
@@ -13,7 +13,7 @@
   - ✅ Arrow visualization of shifts
   - ✅ Integrates with existing ternary utilities
 
-- [x] `scripts/analyze_meal_variation.py` (9 KB)
+- [x] `analysis/analyze_meal_variation.py` (9 KB)
   - ✅ Command-line analysis
   - ✅ Summary statistics calculation
   - ✅ CSV export functionality
@@ -112,7 +112,7 @@ OK
 ## Generated Data
 
 ### blend_analysis.csv
-- [x] File created: `out/blend_analysis.csv`
+- [x] File created: `outputs/analysis/blend_analysis.csv`
 - [x] Format: CSV with headers
 - [x] Rows: 18 data rows + 1 header
 - [x] Columns: 10 (pair, meal_size, carb_fraction, carb_pct, fat_pct, protein_pct, x, y, protein_alignment, shift_magnitude)
@@ -182,10 +182,10 @@ OK
 
 ```bash
 # View interactive visualization
-pixi run python scripts/meal_size_variation.py
+pixi run python -m analysis.meal_size_variation
 
 # Generate analysis report
-pixi run python scripts/analyze_meal_variation.py
+pixi run python -m analysis.analyze_meal_variation
 
 # Run tests
 pixi run python -m unittest tests.test_meal_size_variation -v

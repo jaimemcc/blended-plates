@@ -10,13 +10,13 @@ from matplotlib.figure import Figure
 from matplotlib.patches import Polygon
 import numpy as np
 
-from slider_viewer import (
+from src.nutrition import (
     KCAL_PER_GRAM,
     calculate_blend_macros,
-    draw_ternary_axes,
     load_macronutrients,
     ternary_xy,
 )
+from src.ternary_plot import draw_ternary_axes
 
 
 CARBS = ("fries", "fusilli", "potatoes")
@@ -198,7 +198,7 @@ class BlendFigure(tk.Tk):
 
 
 def main():
-    csv_path = Path(__file__).resolve().parent.parent / "macronutrients.csv"
+    csv_path = Path(__file__).resolve().parent.parent / "data" / "macronutrients.csv"
     macros = load_macronutrients(csv_path)
     try:
         app = BlendFigure(macros)

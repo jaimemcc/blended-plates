@@ -1,15 +1,15 @@
 """Tests for the meal size variation model."""
 
+import csv
+import shutil
+import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
-# Add scripts to path so we can import modules
-scripts_path = Path(__file__).resolve().parent.parent / "scripts"
-sys.path.insert(0, str(scripts_path))
-
-from slider_viewer import load_macronutrients
-from analyze_meal_variation import (
+from src.nutrition import load_macronutrients
+from analysis.analyze_meal_variation import (
     get_carb_fraction_base,
     get_protein_axis_alignment,
     adjust_carb_fraction,
@@ -114,7 +114,7 @@ class TestBlendShifts(unittest.TestCase):
     """Test realistic blend shift scenarios."""
 
     def setUp(self):
-        csv_path = Path(__file__).resolve().parent.parent / "macronutrients.csv"
+        csv_path = Path(__file__).resolve().parent.parent / "data" / "macronutrients.csv"
         self.macros = load_macronutrients(csv_path)
 
     def test_paired_shifts_are_opposite_direction(self):
@@ -155,7 +155,7 @@ class TestDataConsistency(unittest.TestCase):
     """Test consistency of data output."""
 
     def setUp(self):
-        csv_path = Path(__file__).resolve().parent.parent / "macronutrients.csv"
+        csv_path = Path(__file__).resolve().parent.parent / "data" / "macronutrients.csv"
         self.macros = load_macronutrients(csv_path)
 
     def test_ternary_coordinates_in_triangle(self):
@@ -174,6 +174,25 @@ class TestDataConsistency(unittest.TestCase):
                 except ValueError:
                     # Skip if data is missing
                     pass
+
+
+class TestAnalysisOutput(unittest.TestCase):
+    def test_analysis_creates_export_in_outputs_directory(self):
+        source = Path(__file__).resolve().parents[1]
+        with tempfile.TemporaryDirectory() as directory:
+            project = Path(directory)
+            for name in ("analysis", "src", "data"):
+                shutil.copytree(source / name, project / name,
+                                ignore=shutil.ignore_patterns("__pycache__"))
+            result = subprocess.run(
+                [sys.executable, "-m", "analysis.analyze_meal_variation"],
+                cwd=project, text=True, capture_output=True, check=False,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            output = project / "outputs" / "analysis" / "blend_analysis.csv"
+            with output.open(newline="") as file:
+                self.assertEqual(len(list(csv.DictReader(file))), 18)
+            self.assertFalse((project / "out" / "blend_analysis.csv").exists())
 
 
 if __name__ == '__main__':

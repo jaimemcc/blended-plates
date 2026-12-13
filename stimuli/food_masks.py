@@ -1,7 +1,7 @@
 """Make food masks by differencing each photo against the empty-plate reference.
 
 Usage (from the project root):
-    pixi run python scripts/food_masks.py <reference.JPG> <out_dir> <photo.JPG> [<photo.JPG> ...]
+    pixi run python -m stimuli.food_masks <reference.JPG> <out_dir> <photo.JPG> [<photo.JPG> ...]
 
 Steps per photo:
   1. Find the plate centre (same method as measure_plate.py) and shift the photo
@@ -22,8 +22,7 @@ import sys
 import cv2
 import numpy as np
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from measure_plate import SCALE, load, plate_geometry  # noqa: E402
+from stimuli.measure_plate import SCALE, load, plate_geometry
 
 MIN_COMPONENT_PX = 2000
 ECC_MIN_CC = 0.6      # reject ECC refinements with weak correlation

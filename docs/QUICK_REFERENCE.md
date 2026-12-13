@@ -5,13 +5,13 @@
 ### Install & Run GUI
 ```bash
 cd C:\Users\jmc010\Github\blended-plates
-pixi run python scripts/meal_size_variation.py
+pixi run python -m analysis.meal_size_variation
 ```
 **You'll see:** Ternary plot with 9 pairs shown at 200 and 600 kcal meals
 
 ### Run Analysis
 ```bash
-pixi run python scripts/analyze_meal_variation.py
+pixi run python -m analysis.analyze_meal_variation
 ```
 **You'll get:** Summary table, statistics, and CSV export
 
@@ -94,7 +94,7 @@ where: meal_shift = -0.06 for small meal, +0.06 for large meal (scales with alig
 ## 🔧 Customization (3 Easy Changes)
 
 ### 1. Change a Base Fraction
-**File:** `scripts/analyze_meal_variation.py` (line ~31)
+**File:** `analysis/analyze_meal_variation.py` (line ~31)
 ```python
 pair_map = {
     ("fries", "chicken"): 0.25,  # was 0.3 (more protein-focused)
@@ -103,13 +103,13 @@ pair_map = {
 ```
 
 ### 2. Increase/Decrease Effect Magnitude
-**File:** `scripts/analyze_meal_variation.py` (line ~65)
+**File:** `analysis/analyze_meal_variation.py` (line ~65)
 ```python
 max_adjustment = 0.20  # was 0.15 (stronger effect)
 ```
 
 ### 3. Try Different Meal Sizes
-**File:** `scripts/analyze_meal_variation.py` (line ~15)
+**File:** `analysis/analyze_meal_variation.py` (line ~15)
 ```python
 SMALL_MEAL = 150  # was 200
 LARGE_MEAL = 750  # was 600
@@ -181,10 +181,10 @@ For fries+chicken (base=0.3, alignment=0.4):
 
 Before using in experiment, verify:
 
-- [ ] GUI launches: `pixi run python scripts/meal_size_variation.py`
-- [ ] Analysis runs: `pixi run python scripts/analyze_meal_variation.py`
+- [ ] GUI launches: `pixi run python -m analysis.meal_size_variation`
+- [ ] Analysis runs: `pixi run python -m analysis.analyze_meal_variation`
 - [ ] Tests pass: `pixi run python -m unittest tests.test_meal_size_variation`
-- [ ] CSV file exists: `out/blend_analysis.csv`
+- [ ] CSV file exists: `outputs/analysis/blend_analysis.csv`
 - [ ] All 9 pairs appear in plot
 - [ ] Small meal points show higher protein on average
 - [ ] Neutral pairs (50/50) show zero shift
@@ -213,7 +213,7 @@ Before using in experiment, verify:
 | GUI doesn't appear | Check tkinter installation with `pixi run python -c "import tkinter"` |
 | Import errors | Ensure you're in the right directory: `cd blended-plates` |
 | Analysis runs but shows warnings | These are expected (missing foods in some macros) |
-| CSV not created | Make sure `out/` directory exists: `mkdir out` |
+| CSV not created | Check that you have permission to write to `outputs/analysis/` |
 | Tests fail | Check you have the latest code, run again |
 
 ---

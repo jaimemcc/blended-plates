@@ -1,13 +1,13 @@
 """Compose blended-meal images for one carb/protein pair at several meal totals.
 
 Usage (from the project root):
-    pixi run python scripts/compose_pilot.py <carb_set> <protein_set> <out_dir> <total_kcal> [<total_kcal> ...]
+    pixi run python -m stimuli.compose_pilot <carb_set> <protein_set> <out_dir> <total_kcal> [<total_kcal> ...]
 
 <carb_set> and <protein_set> are folder names inside BLENDED_FOODS_DIR
 (e.g. fries_261119), or full paths to a folder.
 
 Example:
-    pixi run python scripts/compose_pilot.py fries_261119 meatballs_261120 out/pilot 200 400 600 750
+    pixi run python -m stimuli.compose_pilot fries_261119 meatballs_261120 outputs/stimuli/images/pilot 200 400 600 750
 
 File names are expected to end in _<kcal>.JPG (e.g. ff_025.JPG -> 25 kcal).
 The empty plate is empty_plate.JPG in BLENDED_FOODS_DIR (0 kcal on both sides).
@@ -26,8 +26,7 @@ import sys
 import cv2
 import numpy as np
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from food_masks import (  # noqa: E402
+from stimuli.food_masks import (
     align_to,
     centre_full_res,
     food_mask,

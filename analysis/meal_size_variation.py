@@ -13,11 +13,13 @@ from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 from matplotlib.figure import Figure
 import numpy as np
 
-from slider_viewer import (
-    draw_ternary_axes,
+from src.nutrition import (
+    KCAL_PER_GRAM,
+    calculate_blend_macros,
     load_macronutrients,
     ternary_xy,
 )
+from src.ternary_plot import draw_ternary_axes
 
 
 CARBS = ("fries", "fusilli", "potatoes")
@@ -146,7 +148,6 @@ class BlendLineVisualization(tk.Tk):
 
     def draw_blends(self):
         """Draw lines for each blend, with draggable dots at 200 and 600 kcal."""
-        from slider_viewer import calculate_blend_macros, KCAL_PER_GRAM
         
         for pair, color in zip(PAIRS, COLORS):
             carb_food, protein_food = pair
@@ -381,7 +382,7 @@ class BlendLineVisualization(tk.Tk):
 
 
 def main():
-    csv_path = Path(__file__).resolve().parent.parent / "macronutrients.csv"
+    csv_path = Path(__file__).resolve().parent.parent / "data" / "macronutrients.csv"
     macros = load_macronutrients(csv_path)
     if not macros:
         raise SystemExit("Cannot load macronutrients.csv")

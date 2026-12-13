@@ -9,8 +9,8 @@ A complete system for modeling and visualizing how macronutrient blend choices m
 ### Scripts (Python)
 | File | Purpose | Size |
 |------|---------|------|
-| `scripts/meal_size_variation.py` | Interactive GUI visualization | 11 KB |
-| `scripts/analyze_meal_variation.py` | Command-line analysis & CSV export | 9 KB |
+| `analysis/meal_size_variation.py` | Interactive GUI visualization | 11 KB |
+| `analysis/analyze_meal_variation.py` | Command-line analysis & CSV export | 9 KB |
 | `tests/test_meal_size_variation.py` | Comprehensive unit tests (15 tests, all passing) | 7 KB |
 
 ### Documentation (Markdown)
@@ -24,7 +24,7 @@ A complete system for modeling and visualizing how macronutrient blend choices m
 ### Generated Data
 | File | Purpose |
 |------|---------|
-| `out/blend_analysis.csv` | Exported analysis results (18 rows + header) |
+| `outputs/analysis/blend_analysis.csv` | Exported analysis results (18 rows + header) |
 
 ## Key Features
 
@@ -89,7 +89,7 @@ From the analysis of all 9 pairs:
 
 ### View Interactive Plot
 ```bash
-pixi run python scripts/meal_size_variation.py
+pixi run python -m analysis.meal_size_variation
 ```
 Then interact with:
 - Adjustment strength slider
@@ -98,12 +98,12 @@ Then interact with:
 
 ### Generate Analysis
 ```bash
-pixi run python scripts/analyze_meal_variation.py
+pixi run python -m analysis.analyze_meal_variation
 ```
 Outputs:
 - Summary table to console
 - Statistics summary
-- CSV export to `out/blend_analysis.csv`
+- CSV export to `outputs/analysis/blend_analysis.csv`
 
 ### Run Tests
 ```bash
@@ -190,10 +190,10 @@ The model uses existing utilities from your project:
 ## File Locations
 
 **All new files are in the repository root:**
-- Scripts: `scripts/*.py`
+- Scripts: `analysis/*.py`
 - Tests: `tests/*.py`
 - Docs: `MEAL_SIZE_VARIATION_*.md`
-- Data: `out/blend_analysis.csv`
+- Data: `outputs/analysis/blend_analysis.csv`
 
 ## Dependencies
 

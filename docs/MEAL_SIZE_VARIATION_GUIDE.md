@@ -68,7 +68,7 @@ Where:
 ### Interactive Visualization
 
 ```bash
-pixi run python scripts/meal_size_variation.py
+pixi run python -m analysis.meal_size_variation
 ```
 
 This opens a GUI with:
@@ -83,12 +83,12 @@ Adjust the **"Adjustment Strength"** slider to scale the effect (0-2x).
 ### Data Analysis
 
 ```bash
-pixi run python scripts/analyze_meal_variation.py
+pixi run python -m analysis.analyze_meal_variation
 ```
 
 This generates:
 - Console output with summary table and statistics
-- CSV export: `out/blend_analysis.csv`
+- CSV export: `outputs/analysis/blend_analysis.csv`
 
 ## Customization
 
@@ -139,7 +139,7 @@ If you want to test this in a real meal-choice experiment, you might:
 
 ## Technical Notes
 
-- Macronutrient data loaded from `macronutrients.csv`
+- Macronutrient data loaded from `data/macronutrients.csv`
 - Coordinates converted to ternary plot space using energy percentages
 - Results exported to CSV for further analysis
 - The model assumes equal weighting across the 9 pairs (can be customized)

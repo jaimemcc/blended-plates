@@ -10,13 +10,13 @@ This project includes a complete meal size variation model with 2 executable scr
 
 ### Path 1: "Just Show Me" (5 minutes)
 1. Read: **[QUICK_REFERENCE.md](QUICK_REFERENCE.md)** - One-page visual guide
-2. Run: `pixi run python scripts/meal_size_variation.py` - See interactive plot
+2. Run: `pixi run python -m analysis.meal_size_variation` - See interactive plot
 3. Done! You understand the model
 
 ### Path 2: "I Want Details" (30 minutes)
 1. Read: **[MEAL_SIZE_VARIATION_README.md](MEAL_SIZE_VARIATION_README.md)** - Complete overview
 2. Read: **[MEAL_SIZE_VARIATION_GUIDE.md](MEAL_SIZE_VARIATION_GUIDE.md)** - Detailed mechanics
-3. Run: `pixi run python scripts/analyze_meal_variation.py` - See results
+3. Run: `pixi run python -m analysis.analyze_meal_variation` - See results
 4. Done! You understand everything
 
 ### Path 3: "I'm Implementing This" (1 hour)
@@ -122,7 +122,7 @@ This project includes a complete meal size variation model with 2 executable scr
 ## 🐍 **Code Files**
 
 ### Interactive Visualization
-📄 **[scripts/meal_size_variation.py](scripts/meal_size_variation.py)** (11 KB)
+📄 **[analysis/meal_size_variation.py](../analysis/meal_size_variation.py)** (11 KB)
 - **Purpose:** Interactive GUI for exploring the model
 - **Features:**
   - Tkinter GUI with matplotlib ternary plot
@@ -131,11 +131,11 @@ This project includes a complete meal size variation model with 2 executable scr
   - Arrow visualization of shifts
   - Blue/orange dots for different meal sizes
   - Live updates as you adjust
-- **Run:** `pixi run python scripts/meal_size_variation.py`
+- **Run:** `pixi run python -m analysis.meal_size_variation`
 - **Dependencies:** matplotlib, tkinter, numpy
 
 ### Analysis Tool
-📄 **[scripts/analyze_meal_variation.py](scripts/analyze_meal_variation.py)** (9 KB)
+📄 **[analysis/analyze_meal_variation.py](../analysis/analyze_meal_variation.py)** (9 KB)
 - **Purpose:** Command-line analysis and batch processing
 - **Features:**
   - Analyzes all 9 pairs at both meal sizes
@@ -144,12 +144,12 @@ This project includes a complete meal size variation model with 2 executable scr
   - Prints detailed table to console
   - Calculates protein percentage changes
   - Computes shift magnitudes
-- **Run:** `pixi run python scripts/analyze_meal_variation.py`
-- **Output:** Console summary + `out/blend_analysis.csv`
+- **Run:** `pixi run python -m analysis.analyze_meal_variation`
+- **Output:** Console summary + `outputs/analysis/blend_analysis.csv`
 - **Dependencies:** matplotlib, numpy
 
 ### Test Suite
-📄 **[tests/test_meal_size_variation.py](tests/test_meal_size_variation.py)** (7.3 KB)
+📄 **[tests/test_meal_size_variation.py](../tests/test_meal_size_variation.py)** (7.3 KB)
 - **Purpose:** Comprehensive unit tests
 - **Features:**
   - 15 unit tests (all passing)
@@ -167,7 +167,7 @@ This project includes a complete meal size variation model with 2 executable scr
 ## 📊 **Generated Data**
 
 ### Analysis Export
-📄 **[out/blend_analysis.csv](out/blend_analysis.csv)**
+📄 **[outputs/analysis/blend_analysis.csv](../outputs/analysis/blend_analysis.csv)**
 - **Purpose:** Tabular results for further analysis
 - **Content:**
   - 18 data rows (9 pairs × 2 meal sizes)
@@ -182,7 +182,7 @@ This project includes a complete meal size variation model with 2 executable scr
 
 ### "I want to see it working"
 1. Read: [QUICK_REFERENCE.md](QUICK_REFERENCE.md) (2 min)
-2. Run: `pixi run python scripts/meal_size_variation.py` (play with slider)
+2. Run: `pixi run python -m analysis.meal_size_variation` (play with slider)
 3. Done! Skip to next use case
 
 ### "I want to understand the model"
@@ -196,8 +196,8 @@ This project includes a complete meal size variation model with 2 executable scr
 
 ### "I want to customize it"
 1. Read: [MEAL_SIZE_VARIATION_README.md](MEAL_SIZE_VARIATION_README.md) → Customization section
-2. Edit: `scripts/meal_size_variation.py` or `scripts/analyze_meal_variation.py`
-3. Run: `pixi run python scripts/analyze_meal_variation.py`
+2. Edit: `analysis/meal_size_variation.py` or `analysis/analyze_meal_variation.py`
+3. Run: `pixi run python -m analysis.analyze_meal_variation`
 4. Done! Your custom version runs
 
 ### "I want to verify it's correct"
@@ -206,8 +206,8 @@ This project includes a complete meal size variation model with 2 executable scr
 3. Done! All 15/15 tests pass ✅
 
 ### "I want to validate against real data"
-1. Run: `pixi run python scripts/analyze_meal_variation.py`
-2. Import: `out/blend_analysis.csv` into Excel/Python
+1. Run: `pixi run python -m analysis.analyze_meal_variation`
+2. Import: `outputs/analysis/blend_analysis.csv` into Excel/Python
 3. Compare: Model predictions vs. your real data
 4. Adjust: Base fractions in scripts to fit reality
 5. Done! Model is calibrated
@@ -264,10 +264,10 @@ This project includes a complete meal size variation model with 2 executable scr
 
 ```bash
 # View interactive GUI
-pixi run python scripts/meal_size_variation.py
+pixi run python -m analysis.meal_size_variation
 
 # Generate analysis report
-pixi run python scripts/analyze_meal_variation.py
+pixi run python -m analysis.analyze_meal_variation
 
 # Run tests (verify everything works)
 pixi run python -m unittest tests.test_meal_size_variation -v

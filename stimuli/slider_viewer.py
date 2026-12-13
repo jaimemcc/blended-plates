@@ -1,12 +1,12 @@
 """Simple slider viewer for checking generated meal images.
 
 Usage (from the project root):
-    pixi run python scripts/slider_viewer.py <root_folder>
+    pixi run python -m stimuli.slider_viewer <root_folder>
 
 The root folder holds one subfolder per carb/protein set, each containing
 meal images named like meal0400_c175_p225.jpg (from compose_pilot.py), e.g.
-    out/pilot/          (fries x meatballs)
-    out/pilot_fusilli/  (fusilli x meatballs)
+    outputs/stimuli/images/pilot/          (fries x meatballs)
+    outputs/stimuli/images/pilot_fusilli/  (fusilli x meatballs)
 If the root folder itself contains meal images, it is shown as a single set.
 
 Pick a set and a meal total from the drop-downs, then drag the slider (or use
@@ -15,11 +15,8 @@ Displays macronutrient composition in ternary space on the right side.
 Throwaway tool for checking images, not the experiment platform.
 """
 
-import csv
 import glob
-import math
 import os
-import re
 import sys
 import tkinter as tk
 from tkinter import ttk
@@ -27,93 +24,14 @@ from tkinter import ttk
 from PIL import Image, ImageTk
 import matplotlib.pyplot as plt
 import matplotlib.backends.backend_tkagg as backend_tkagg
-import numpy as np
+from src.meal_images import MAX_H, MAX_W, PATTERN
+from src.nutrition import calculate_blend_macros, load_macronutrients, ternary_xy
+from src.ternary_plot import draw_ternary_axes
 
-PATTERN = re.compile(r"meal(\d{4})_c(\d{3})_p(\d{3})\.jpg$", re.IGNORECASE)
-MAX_W, MAX_H = 1200, 800
 DEFAULT_FOODS = {
     "pilot": ("fries", "meatballs"),
     "pilot_fusilli": ("fusilli", "meatballs"),
 }
-MACRO_KEYS = ("carbs_per_gram", "fat_per_gram", "protein_per_gram")
-KCAL_PER_GRAM = (4, 9, 4)
-
-
-def load_macronutrients(csv_path):
-    """Load macronutrient data from CSV. Returns dict: food -> {carbs, fat, protein} per gram."""
-    macros = {}
-    try:
-        with open(csv_path) as f:
-            reader = csv.DictReader(f)
-            for row in reader:
-                if row.get('food'):
-                    macros[row['food']] = {
-                        'carbs_per_gram': float(row['carbs_per_gram']),
-                        'fat_per_gram': float(row['fat_per_gram']),
-                        'protein_per_gram': float(row['protein_per_gram']),
-                    }
-    except FileNotFoundError:
-        print(f"Warning: {csv_path} not found. Ternary plot will not be available.")
-    return macros
-
-
-def calculate_blend_macros(carb_food, carb_kcal, protein_food, protein_kcal, macros):
-    """Return carb, fat, protein percentages by macro mass, using 4/9/4 kcal/g."""
-    amounts = [0.0, 0.0, 0.0]
-    for food, kcal in ((carb_food, carb_kcal), (protein_food, protein_kcal)):
-        if food not in macros:
-            raise ValueError(f"Select a food with macronutrient data: {food or '(none)'}")
-        values = [macros[food][key] for key in MACRO_KEYS]
-        if any(not math.isfinite(value) or value < 0 for value in values) or sum(values) > 1:
-            raise ValueError(f"Invalid per-gram macronutrient values for {food}")
-        if not math.isfinite(kcal) or kcal < 0:
-            raise ValueError(f"Invalid calories for {food}")
-        energy_per_gram = sum(value * factor for value, factor in zip(values, KCAL_PER_GRAM))
-        if energy_per_gram <= 0:
-            raise ValueError(f"No macronutrient energy for {food}")
-        food_grams = kcal / energy_per_gram
-        for i, value in enumerate(values):
-            amounts[i] += food_grams * value
-
-    total = sum(amounts)
-    if total <= 0:
-        raise ValueError("The blend has no macronutrients to plot")
-    return tuple(100 * amount / total for amount in amounts)
-
-
-def ternary_xy(carb_pct, fat_pct, protein_pct):
-    """Map normalized macronutrient percentages to Cartesian coordinates."""
-    return fat_pct + 0.5 * protein_pct, protein_pct * math.sqrt(3) / 2
-
-
-def ternary_percentages(x, y):
-    """Return carb, fat and protein percentages from ternary coordinates."""
-    protein = y / (math.sqrt(3) / 2)
-    fat = x - protein / 2
-    return 100 - fat - protein, fat, protein
-
-
-def draw_ternary_axes(ax):
-    """Draw the macronutrient triangle and its grid."""
-    vertices = np.array([[0, 0], [100, 0], [50, 50 * np.sqrt(3)]])
-    triangle = np.vstack([vertices, vertices[0]])
-    ax.plot(triangle[:, 0], triangle[:, 1], "k-", linewidth=2)
-    for t in (0.2, 0.4, 0.6, 0.8):
-        for i in range(3):
-            start = t * vertices[i] + (1 - t) * vertices[(i + 1) % 3]
-            end = t * vertices[i] + (1 - t) * vertices[(i + 2) % 3]
-            ax.plot([start[0], end[0]], [start[1], end[1]],
-                    color="gray", alpha=0.3, linewidth=0.5)
-    ax.text(0, -4, "100% carbs", fontsize=9, ha="left", va="top", fontweight="bold")
-    ax.text(100, -4, "100% fat", fontsize=9, ha="right", va="top", fontweight="bold")
-    ax.text(50, 88, "100% protein", fontsize=9, ha="center", va="bottom",
-            fontweight="bold")
-    ax.set_xlim(-15, 115)
-    ax.set_ylim(-12, 102)
-    ax.set_aspect("equal")
-    ax.axis("off")
-
-
 def index_meals(folder):
     """Return {total: {carb_kcal: (protein_kcal, path)}} for one folder."""
     meals = {}
@@ -151,7 +69,7 @@ class Viewer(tk.Tk):
         # Load macronutrient data
         script_dir = os.path.dirname(os.path.abspath(__file__))
         project_root = os.path.dirname(script_dir)
-        macro_csv = os.path.join(project_root, 'macronutrients.csv')
+        macro_csv = os.path.join(project_root, 'data', 'macronutrients.csv')
         self.macros = load_macronutrients(macro_csv)
         
         self.photo = None

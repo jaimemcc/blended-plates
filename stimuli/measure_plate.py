@@ -1,7 +1,7 @@
 """Measure plate position and food extent relative to the plate midline.
 
 Usage (from the project root):
-    pixi run python scripts/measure_plate.py photos/empty_plate.JPG photos/carbs/fries_261119/ff_775.JPG ...
+    pixi run python -m stimuli.measure_plate photos/empty_plate.JPG photos/carbs/fries_261119/ff_775.JPG ...
 
 For each image it prints:
   - plate centre (x, y) and radius, from the largest low-saturation (white) blob

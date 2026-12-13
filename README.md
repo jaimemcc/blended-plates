@@ -1,6 +1,6 @@
 # blended-plates
 
-Builds blended-meal images (carb on the left half of the plate, protein on the right) at fixed meal totals, for a slider-based experiment. See `PLANNING.md` for the design.
+Builds blended-meal images (carb on the left half of the plate, protein on the right) at fixed meal totals, for a slider-based experiment. See [planning notes](docs/PLANNING.md) for the design.
 
 ## Setup
 
@@ -18,11 +18,11 @@ To check the photos against the recorded checksums:
 pixi run photo-check
 ```
 
-`photo_manifest.csv` records the SHA-256 of every photo. Re-run `pixi run python scripts/photo_manifest.py write` only when you deliberately change the photo set.
+`data/photo_manifest.csv` records the SHA-256 of every photo. Re-run `pixi run python -m stimuli.photo_manifest write` only when you deliberately change the photo set.
 
 ## Regenerating the outputs
 
-`out/` and `masks/` are generated and git-ignored. To rebuild them:
+`outputs/` contains generated, git-ignored files. To rebuild the meal images and GIFs:
 
 ```
 pixi run compose-fries
@@ -34,7 +34,7 @@ pixi run gifs-fusilli
 To combine different sets, call the script directly with any set names from the data folder:
 
 ```
-pixi run python scripts/compose_pilot.py <carb_set> <protein_set> out/<name> 200 400 600 750
+pixi run python -m stimuli.compose_pilot <carb_set> <protein_set> outputs/stimuli/images/<name> 200 400 600 750
 ```
 
 Each composite run skips any split whose photo is missing (e.g. the all-protein 750 split, since the meatball photos stop at 725 kcal).
@@ -45,7 +45,7 @@ Each composite run skips any split whose photo is missing (e.g. the all-protein 
 pixi run gui
 ```
 
-Opens the slider viewer on `out/`, with a set dropdown and a meal-total dropdown.
+Opens the slider viewer on `outputs/stimuli/images/`, with a set dropdown and a meal-total dropdown.
 The window initially fits the screen; the plate image scales to the available
 space when you resize it.
 The ternary plot shows the percentages of carbohydrate, fat and protein by
@@ -56,7 +56,7 @@ All ternary plots place 100% carbs at the left vertex, 100% fat at the right,
 and 100% protein at the top. Regenerate exported ternary `x` and `y` values
 created with the previous orientation before comparing coordinates.
 
-Edit `macronutrients.csv` with grams of each nutrient per gram of the **prepared
+Edit `data/macronutrients.csv` with grams of each nutrient per gram of the **prepared
 food in the photos**, then restart the viewer. The current values are estimates;
 in particular, the fusilli entry describes dry pasta and needs replacing for
 cooked pasta. Food weights are estimated from the photo calories using energy
@@ -103,10 +103,10 @@ columns. Each food needs a unique name and a group of `A` or `B`; every A food
 is paired with every B food. Values are nonnegative grams per gram of food, must
 sum to at most 1, and must provide some energy. Paired foods must have different
 macro compositions. Loading a new file resets the blend selections. Use
-`two_macro_foods.csv` for six hypothetical examples, two for each combination
+`data/two_macro_foods.csv` for six hypothetical examples, two for each combination
 of exactly two nonzero macronutrients. These are not real nutritional data.
 
-`uk_foods_cofid.csv` is an alternative set of familiar prepared foods: rice,
+`data/uk_foods_cofid.csv` is an alternative set of familiar prepared foods: rice,
 chips and fusilli paired with cod, salmon and chicken. Its per-gram values come
 from [UK CoFID 2021](https://www.gov.uk/government/publications/composition-of-foods-integrated-dataset-cofid);
 the file includes the source food names and codes. Values are estimates for those
@@ -114,7 +114,7 @@ specific preparations, not measurements of the foods in the photographs.
 
 As an exploratory geometric comparison, about 74% of the ternary triangle lies
 within all nine rails' projection limits for this set, versus about 3.7% for
-the current estimates in `macronutrients.csv`. This is the area where a target's
+the current estimates in `data/macronutrients.csv`. This is the area where a target's
 perpendicular projection falls on every rail (endpoints have zero area). It uses
 the plot's 4/9/4 macro-energy coordinates and is not a measure of how likely
 targets are or proof of recovery. The original fusilli values describe dry
@@ -137,15 +137,15 @@ These are continuous modeled blends, not necessarily available photographs.
 ### Browser version and PythonAnywhere
 
 The target explorer also has a standalone browser version. Run locally with
-`pixi run python web_app.py`, then open `http://127.0.0.1:8000/`. It uses
+`pixi run python -m web.app`, then open `http://127.0.0.1:8000/`. It uses
 Python's standard library and does not require the desktop GUI dependencies.
 Pairing sliders provide a keyboard-accessible alternative to dragging; each
 end is labeled with the food supplying 100% of the meal calories.
 
 To deploy on PythonAnywhere:
 
-1. Upload or clone this project to your account, including `server.py`, `web_app.py`, the
-   `web` folder and the three food CSV files in the repository root.
+1. Upload or clone this project to your account, including `server.py`, the
+   `web` folder and the three food CSV files in the `data` folder.
 2. On the Web tab, use a web app configured for Python 3. In its WSGI
    configuration file, use:
 
@@ -167,13 +167,19 @@ The browser version reads custom CSVs locally; they are not uploaded to the
 server. Blend choices remain in the tab only and are lost on refresh; this is
 an explorer, not a participant-data collection system.
 
-## Scripts
+## Project layout
 
-- `scripts/photo_manifest.py`: write or check the SHA-256 manifest of the photo folder.
-- `scripts/measure_plate.py`: plate centre and radius, for checking alignment.
-- `scripts/food_masks.py`: food masks by differencing each photo against the empty plate, with QC overlays in `masks/`.
-- `scripts/compose_pilot.py`: builds the composite meals for one carb/protein pair.
-- `scripts/make_gifs.py`: animated GIFs of the blend for chosen totals.
-- `scripts/slider_viewer.py`: simple slider GUI for checking the images.
-- `scripts/blend_ternary.py`: interactive ternary plot of all nine pairings.
-- `scripts/blend_target.py`: draggable blend selections and least-squares target.
+- `stimuli/`: food masks, plate measurement, compositing, GIFs, photo checks,
+  and the image slider viewer.
+- `analysis/`: ternary plots, target explorer, and meal-size analysis.
+- `web/`: browser explorer and its standard-library WSGI server.
+- `src/`: shared nutrition calculations, ternary axes, and image naming.
+- `data/`: food CSVs and the photo checksum manifest.
+- `outputs/stimuli/`: generated masks, meal images, GIFs, and logs.
+- `outputs/analysis/`: generated analysis exports.
+- `docs/`: [guides and documentation index](docs/DOCUMENTATION_INDEX.md).
+- `server.py`: PythonAnywhere-compatible WSGI entry point.
+
+Run Python modules from the project root using `python -m`, as in the commands
+above. Existing Pixi task names are unchanged; old `scripts/...` paths no longer
+apply.
