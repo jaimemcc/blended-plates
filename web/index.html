@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Blended plates | Target explorer</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header>
+    <p class="eyebrow">BLENDED PLATES</p>
+    <h1>Explore a macronutrient target</h1>
+    <p>Move food blends and see where their perpendicular lines meet.</p>
+  </header>
+  <main>
+    <section class="plot-panel" aria-label="Ternary target plot">
+      <div class="plot-heading">
+        <div>
+          <h2>Blend space</h2>
+          <p>Carbohydrate, fat and protein as a percentage of macro energy</p>
+        </div>
+      </div>
+      <svg id="plot" viewBox="-18 -103 136 120" role="img"
+           aria-label="Ternary plot showing food rails, selected blends and target"></svg>
+      <div class="target-summary">
+        <span class="star" aria-hidden="true">&#9733;</span>
+        <div><strong>Estimated target</strong><p id="target-status" aria-live="polite"></p></div>
+      </div>
+      <p class="hint">Drag a colored dot along its rail, or drag the star to move all visible blends.
+        For overlapping dots, use the selection controls.</p>
+    </section>
+    <aside class="controls" aria-label="Explorer controls">
+      <section>
+        <h2>Foods</h2>
+        <label for="preset">Choose a food set</label>
+        <select id="preset">
+          <option value="" hidden>Custom CSV</option>
+          <option value="macronutrients.csv">Current photo foods</option>
+          <option value="uk_foods_cofid.csv">UK foods (CoFID)</option>
+          <option value="two_macro_foods.csv">Hypothetical two-macro foods</option>
+        </select>
+        <label class="upload" for="upload">Load a foods CSV</label>
+        <input id="upload" type="file" accept=".csv,text/csv">
+        <p id="dataset-status" class="hint"></p>
+        <p id="error" class="error" role="alert" hidden></p>
+      </section>
+      <section>
+        <div class="section-title"><h2>Pairings</h2><span id="pair-count"></span></div>
+        <p class="hint">Sliders show each food's share of meal calories. Select a pairing to adjust it;
+          uncheck it to exclude it from the target.</p>
+        <div id="pair-list" class="pair-list"></div>
+      </section>
+      <section>
+        <h2>Display</h2>
+        <label class="check"><input id="perpendiculars" type="checkbox" checked> Perpendicular lines</label>
+        <label class="check"><input id="labels" type="checkbox" checked> Food labels</label>
+      </section>
+      <p class="privacy">Choices stay in this browser tab and are lost on refresh. CSV uploads are not sent to the server.</p>
+    </aside>
+  </main>
+  <footer>
+    The star minimizes squared distance to the perpendiculars of visible pairings, within the triangle.
+    A target needs at least two non-parallel rails. Nutrient values are estimates.
+  </footer>
+</body>
+</html>

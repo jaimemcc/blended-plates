@@ -1,0 +1,7 @@
+food,group,carbs_per_gram,fat_per_gram,protein_per_gram,notes
+Carb-fat A,A,0.20,0.10,0,Hypothetical example
+Carb-protein A,A,0.15,0,0.20,Hypothetical example
+Fat-protein A,A,0,0.08,0.22,Hypothetical example
+Carb-fat B,B,0.35,0.04,0,Hypothetical example
+Carb-protein B,B,0.30,0,0.10,Hypothetical example
+Fat-protein B,B,0,0.16,0.08,Hypothetical example

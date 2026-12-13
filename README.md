@@ -82,6 +82,39 @@ Unlike the image viewer, this figure shows each macronutrient's **percentage of
 total macro energy**, using 4 kcal/g for carbohydrate and protein and 9 kcal/g
 for fat. The CSV remains in grams per gram of food.
 
+### Browser version and PythonAnywhere
+
+The target explorer has a standalone browser version. Run locally with
+`pixi run python web_app.py`, then open `http://127.0.0.1:8000/`. It uses
+Python's standard library and does not require the desktop GUI dependencies.
+Pairing sliders provide a keyboard-accessible alternative to dragging; each
+end is labeled with the food supplying 100% of the meal calories.
+
+To deploy on PythonAnywhere:
+
+1. Upload or clone this project to your account, including `server.py`, `web_app.py`, the
+   `web` folder and the three food CSV files in the repository root.
+2. On the Web tab, use a web app configured for Python 3. In its WSGI
+   configuration file, use:
+
+   ```python
+   import sys
+   path = "/home/jaimemcc/blended-plates"
+   if path not in sys.path:
+       sys.path.insert(0, path)
+   from server import application
+   ```
+
+3. If you cloned elsewhere, replace the path with your actual project location.
+   Save the file and reload the app from the Web tab. To switch back to another
+   app exposing `server.application`, change the path to its project folder
+   and reload again. No `pip install` or virtual environment is needed for
+   this browser version.
+
+The browser version reads custom CSVs locally; they are not uploaded to the
+server. Blend choices remain in the tab only and are lost on refresh; this is
+an explorer, not a participant-data collection system.
+
 ## Scripts
 
 - `scripts/photo_manifest.py`: write or check the SHA-256 manifest of the photo folder.

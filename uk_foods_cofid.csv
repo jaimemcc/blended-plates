@@ -1,0 +1,7 @@
+food,group,carbs_per_gram,fat_per_gram,protein_per_gram,source_code,source_food,source_url
+White rice,A,0.311,0.004,0.028,11-862,"Rice, white, long grain, boiled in unsalted water",https://www.gov.uk/government/publications/composition-of-foods-integrated-dataset-cofid
+Chips,A,0.332,0.084,0.035,13-485,"Potato chips, fried in commercial oil, from takeaway fish and chip shops",https://www.gov.uk/government/publications/composition-of-foods-integrated-dataset-cofid
+Fusilli,A,0.329,0.004,0.048,11-720,"Pasta, white,  twists, fusilli, dried, boiled in unsalted water",https://www.gov.uk/government/publications/composition-of-foods-integrated-dataset-cofid
+Cod,B,0.000,0.005,0.239,16-373,"Cod, flesh only, baked",https://www.gov.uk/government/publications/composition-of-foods-integrated-dataset-cofid
+Salmon,B,0.000,0.146,0.252,16-359,"Salmon, farmed, flesh only, baked",https://www.gov.uk/government/publications/composition-of-foods-integrated-dataset-cofid
+Chicken,B,0.000,0.109,0.244,18-329,"Chicken, dark meat, roasted",https://www.gov.uk/government/publications/composition-of-foods-integrated-dataset-cofid
