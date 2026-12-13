@@ -46,10 +46,10 @@ class BlendFigureTests(unittest.TestCase):
         }
         pure = plot.blend_point(macros, ("starch", "meat"), 1)
         midpoint = plot.blend_point(macros, ("starch", "meat"), 0.5)
-        self.assertAlmostEqual(pure[0], 50.0)
-        self.assertAlmostEqual(pure[1], 100 * (9 / 17) * math.sqrt(3) / 2)
-        self.assertAlmostEqual(midpoint[0], pure[0] / 2)
-        self.assertAlmostEqual(midpoint[1], pure[1] / 2)
+        self.assertAlmostEqual(pure[0], 100 * (9 / 17 + 2 / 17))
+        self.assertAlmostEqual(pure[1], 100 * (4 / 17) * math.sqrt(3) / 2)
+        self.assertAlmostEqual(midpoint[0], (50 + pure[0]) / 2)
+        self.assertAlmostEqual(midpoint[1], (50 * math.sqrt(3) + pure[1]) / 2)
 
     def test_convex_hull_handles_degenerate_and_interior_points(self):
         self.assertEqual(plot.convex_hull([]), [])

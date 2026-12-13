@@ -37,9 +37,9 @@ pixi run gui
 2. **Select Meal Total**: Choose the total kcal for the meal
 3. **Adjust Slider**: Drag the slider to blend between all-protein (left) and all-carb (right)
 4. **Watch the Plot**: The ternary plot on the right updates in real-time, showing the macronutrient composition as a point on the triangle
-   - **Bottom-left corner** = 100% protein
-   - **Bottom-right corner** = 100% carbs
-   - **Top corner** = 100% fat
+   - **Bottom-left corner** = 100% carbs
+   - **Bottom-right corner** = 100% fat
+   - **Top corner** = 100% protein
    - **Red dot** = current blend composition
 
 ## Macronutrient Calculation

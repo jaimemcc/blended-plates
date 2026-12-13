@@ -3,6 +3,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from matplotlib.backends.backend_agg import FigureCanvasAgg
+from matplotlib.figure import Figure
 from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
@@ -35,6 +37,38 @@ class MacroTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             viewer.calculate_blend_macros("pasta", 200, "meat", 0, self.macros)
 
+    def test_ternary_vertices_labels_and_roundtrip(self):
+        height = 50 * 3 ** 0.5
+        samples = (
+            ((100, 0, 0), (0, 0)),
+            ((0, 100, 0), (100, 0)),
+            ((0, 0, 100), (50, height)),
+            ((20, 30, 50), (55, height / 2)),
+        )
+        for percentages, expected in samples:
+            point = viewer.ternary_xy(*percentages)
+            for actual, wanted in zip(point, expected):
+                self.assertAlmostEqual(actual, wanted)
+            for actual, wanted in zip(viewer.ternary_percentages(*point), percentages):
+                self.assertAlmostEqual(actual, wanted)
+
+        figure = Figure(figsize=(3.2, 3.2), dpi=100)
+        canvas = FigureCanvasAgg(figure)
+        figure.subplots_adjust(left=0.05, right=0.95, top=0.95, bottom=0.05)
+        ax = figure.add_subplot(111)
+        viewer.draw_ternary_axes(ax)
+        self.assertEqual(
+            {label.get_text() for label in ax.texts},
+            {"100% carbs", "100% fat", "100% protein"},
+        )
+        canvas.draw()
+        for label in ax.texts:
+            bounds = label.get_window_extent(canvas.get_renderer())
+            self.assertGreaterEqual(bounds.x0, 0)
+            self.assertGreaterEqual(bounds.y0, 0)
+            self.assertLessEqual(bounds.x1, figure.bbox.width)
+            self.assertLessEqual(bounds.y1, figure.bbox.height)
+
     def test_viewer_uses_selected_foods_and_hides_unknown_sets(self):
         with tempfile.TemporaryDirectory() as root:
             for name in ("pilot_fusilli", "unknown"):
@@ -51,13 +85,13 @@ class MacroTests(unittest.TestCase):
                     "fusilli", 200, "meatballs", 0, app.macros
                 )
                 x, y = app.ternary_scatter.get_offsets()[0]
-                self.assertAlmostEqual(x, expected[0] + expected[1] / 2)
-                self.assertAlmostEqual(y, expected[1] * 3 ** 0.5 / 2)
+                self.assertAlmostEqual(x, expected[1] + expected[2] / 2)
+                self.assertAlmostEqual(y, expected[2] * 3 ** 0.5 / 2)
                 app.step(-1)
                 mixed = viewer.calculate_blend_macros("fusilli", 100, "meatballs", 100, app.macros)
                 x, y = app.ternary_scatter.get_offsets()[0]
-                self.assertAlmostEqual(x, mixed[0] + mixed[1] / 2)
-                self.assertAlmostEqual(y, mixed[1] * 3 ** 0.5 / 2)
+                self.assertAlmostEqual(x, mixed[1] + mixed[2] / 2)
+                self.assertAlmostEqual(y, mixed[2] * 3 ** 0.5 / 2)
                 app.set_var.set("unknown")
                 app.on_set_change()
                 self.assertIn("Plot unavailable", app.macro_status.cget("text"))

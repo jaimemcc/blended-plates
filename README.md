@@ -52,6 +52,9 @@ The ternary plot shows the percentages of carbohydrate, fat and protein by
 total macronutrient mass (not by calories). Check the two food dropdowns: the
 default `pilot` and `pilot_fusilli` sets are preselected; for other sets choose
 the foods on the carb and protein sides. Selections last until the viewer closes.
+All ternary plots place 100% carbs at the left vertex, 100% fat at the right,
+and 100% protein at the top. Regenerate exported ternary `x` and `y` values
+created with the previous orientation before comparing coordinates.
 
 Edit `macronutrients.csv` with grams of each nutrient per gram of the **prepared
 food in the photos**, then restart the viewer. The current values are estimates;
@@ -82,9 +85,58 @@ Unlike the image viewer, this figure shows each macronutrient's **percentage of
 total macro energy**, using 4 kcal/g for carbohydrate and protein and 9 kcal/g
 for fat. The CSV remains in grams per gram of food.
 
+To explore individual choices and a shared target:
+
+```
+pixi run ternary-target
+```
+
+Enable the desired pairings and drag each colored dot along its rail. The radio
+buttons select a pairing, which helps when dots overlap. The displayed fraction
+is the first food's share of meal calories; the plotted coordinates are percentages
+of total macro energy. Food labels at the rail endpoints and dashed perpendiculars
+can be shown or hidden.
+
+Use **Load foods CSV...** to replace the foods and pairings. The CSV must have
+`food`, `group`, `carbs_per_gram`, `fat_per_gram`, and `protein_per_gram`
+columns. Each food needs a unique name and a group of `A` or `B`; every A food
+is paired with every B food. Values are nonnegative grams per gram of food, must
+sum to at most 1, and must provide some energy. Paired foods must have different
+macro compositions. Loading a new file resets the blend selections. Use
+`two_macro_foods.csv` for six hypothetical examples, two for each combination
+of exactly two nonzero macronutrients. These are not real nutritional data.
+
+`uk_foods_cofid.csv` is an alternative set of familiar prepared foods: rice,
+chips and fusilli paired with cod, salmon and chicken. Its per-gram values come
+from [UK CoFID 2021](https://www.gov.uk/government/publications/composition-of-foods-integrated-dataset-cofid);
+the file includes the source food names and codes. Values are estimates for those
+specific preparations, not measurements of the foods in the photographs.
+
+As an exploratory geometric comparison, about 74% of the ternary triangle lies
+within all nine rails' projection limits for this set, versus about 3.7% for
+the current estimates in `macronutrients.csv`. This is the area where a target's
+perpendicular projection falls on every rail (endpoints have zero area). It uses
+the plot's 4/9/4 macro-energy coordinates and is not a measure of how likely
+targets are or proof of recovery. The original fusilli values describe dry
+pasta, making that comparison particularly provisional. The new set's rails
+are also more nearly parallel, so estimating the target in one direction may be
+less precise. A limited candidate comparison informed this set; it is not
+claimed to be globally optimal.
+
+Drag the black target star to move every enabled blend to the closest point on
+its rail. Hidden pairings keep their positions. Blends stop at rail endpoints,
+so the recalculated target may not follow the cursor exactly. Hold Shift while
+dragging to select a blend dot underneath the star.
+
+The black star minimizes the sum of squared distances to the infinite
+perpendicular lines of all enabled pairings, constrained to the ternary
+triangle. Hiding the dashed lines does not exclude them from the calculation.
+At least two non-parallel enabled rails are needed for a unique target.
+These are continuous modeled blends, not necessarily available photographs.
+
 ### Browser version and PythonAnywhere
 
-The target explorer has a standalone browser version. Run locally with
+The target explorer also has a standalone browser version. Run locally with
 `pixi run python web_app.py`, then open `http://127.0.0.1:8000/`. It uses
 Python's standard library and does not require the desktop GUI dependencies.
 Pairing sliders provide a keyboard-accessible alternative to dragging; each
@@ -124,3 +176,4 @@ an explorer, not a participant-data collection system.
 - `scripts/make_gifs.py`: animated GIFs of the blend for chosen totals.
 - `scripts/slider_viewer.py`: simple slider GUI for checking the images.
 - `scripts/blend_ternary.py`: interactive ternary plot of all nine pairings.
+- `scripts/blend_target.py`: draggable blend selections and least-squares target.

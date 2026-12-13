@@ -83,7 +83,14 @@ def calculate_blend_macros(carb_food, carb_kcal, protein_food, protein_kcal, mac
 
 def ternary_xy(carb_pct, fat_pct, protein_pct):
     """Map normalized macronutrient percentages to Cartesian coordinates."""
-    return carb_pct + 0.5 * fat_pct, fat_pct * math.sqrt(3) / 2
+    return fat_pct + 0.5 * protein_pct, protein_pct * math.sqrt(3) / 2
+
+
+def ternary_percentages(x, y):
+    """Return carb, fat and protein percentages from ternary coordinates."""
+    protein = y / (math.sqrt(3) / 2)
+    fat = x - protein / 2
+    return 100 - fat - protein, fat, protein
 
 
 def draw_ternary_axes(ax):
@@ -97,11 +104,12 @@ def draw_ternary_axes(ax):
             end = t * vertices[i] + (1 - t) * vertices[(i + 2) % 3]
             ax.plot([start[0], end[0]], [start[1], end[1]],
                     color="gray", alpha=0.3, linewidth=0.5)
-    ax.text(-8, -4, "Protein", fontsize=9, ha="right", fontweight="bold")
-    ax.text(108, -4, "Carbs", fontsize=9, ha="left", fontweight="bold")
-    ax.text(50, 88, "Fat", fontsize=9, ha="center", fontweight="bold")
+    ax.text(0, -4, "100% carbs", fontsize=9, ha="left", va="top", fontweight="bold")
+    ax.text(100, -4, "100% fat", fontsize=9, ha="right", va="top", fontweight="bold")
+    ax.text(50, 88, "100% protein", fontsize=9, ha="center", va="bottom",
+            fontweight="bold")
     ax.set_xlim(-15, 115)
-    ax.set_ylim(-10, 92)
+    ax.set_ylim(-12, 102)
     ax.set_aspect("equal")
     ax.axis("off")
 
